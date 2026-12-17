@@ -58,9 +58,11 @@ no test suite.
 - `DATA_DIR` (default `./data`) holds `users.json`, `sessions.json` (hashed tokens)
   and `users/<name>/*.md`. Git-ignored — never commit it.
 - adapter-node computes self-origin as `https://<host>`, so **a production build
-  served over plain HTTP rejects all form POSTs with 403** unless
-  `PROTOCOL_HEADER=x-forwarded-proto` + `HOST_HEADER=x-forwarded-host` are set.
-  Use `pnpm dev` for local iteration.
+  served over plain HTTP rejects all form POSTs with 403** ("Cross-site POST form
+  submissions are forbidden"). Fixes: `pnpm dev` for local work;
+  `PROTOCOL_HEADER=x-forwarded-proto` + `HOST_HEADER=x-forwarded-host` behind a
+  TLS proxy; runtime `ORIGIN=http://<host>:<port>` when serving plain HTTP with
+  no proxy. Dev mode skips Kit's origin check entirely, so this only bites prod.
 - Manual smoke test against a prod build (`SECURE_COOKIES=0 node build/index.js`):
   curl needs `Origin: https://<host>` (matching the adapter's assumed origin), a
   form content-type for actions, and `Accept: text/html` to see 303 redirects.

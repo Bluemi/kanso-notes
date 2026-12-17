@@ -55,14 +55,15 @@ your whole notebook.
 
 ## Environment variables
 
-| Variable          | Default       | Meaning                                                                  |
-| ----------------- | ------------- | ------------------------------------------------------------------------ |
-| `PORT`            | `3000`        | HTTP port the Node server listens on                                     |
-| `HOST`            | `0.0.0.0`     | Bind address                                                             |
-| `DATA_DIR`        | `./data`      | Where accounts, sessions and notes live                                  |
-| `SECURE_COOKIES`  | production on | Set `0` to send session cookies over plain HTTP (only for local testing) |
-| `PROTOCOL_HEADER` | —             | Set to `x-forwarded-proto` behind a reverse proxy                        |
-| `HOST_HEADER`     | —             | Set to `x-forwarded-host` behind a reverse proxy                         |
+| Variable          | Default       | Meaning                                                                                                                                                 |
+| ----------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `PORT`            | `3000`        | HTTP port the Node server listens on                                                                                                                    |
+| `HOST`            | `0.0.0.0`     | Bind address                                                                                                                                            |
+| `DATA_DIR`        | `./data`      | Where accounts, sessions and notes live                                                                                                                 |
+| `SECURE_COOKIES`  | production on | Set `0` to send session cookies over plain HTTP (only for local testing)                                                                                |
+| `PROTOCOL_HEADER` | —             | Set to `x-forwarded-proto` behind a reverse proxy                                                                                                       |
+| `HOST_HEADER`     | —             | Set to `x-forwarded-host` behind a reverse proxy                                                                                                        |
+| `ORIGIN`          | —             | Full public origin, e.g. `http://notes.lan:3000`. Set when serving **directly** over plain HTTP without a reverse proxy; leave unset behind a TLS proxy |
 
 ## Deployment
 
@@ -72,11 +73,17 @@ PORT=3000 node build/index.js
 ```
 
 > **Note on plain HTTP:** the Node adapter assumes requests are `https` (the
-> usual case behind a TLS-terminating proxy). If you test `node build/index.js`
-> directly over plain HTTP in production, CSRF protection will reject form
-> submissions. For local dev use `pnpm dev`; in production, always serve behind
-> HTTPS and set `PROTOCOL_HEADER=x-forwarded-proto` +
-> `HOST_HEADER=x-forwarded-host`.
+> usual case behind a TLS-terminating proxy). If you serve `node build/index.js`
+> directly over plain HTTP, CSRF protection rejects every form submission with
+> _"Cross-site POST form submissions are forbidden"_. Fixes, depending on how
+> you run it:
+>
+> - **Local iteration:** use `pnpm dev` (no such restriction in dev mode).
+> - **Behind a TLS proxy (recommended):** set
+>   `PROTOCOL_HEADER=x-forwarded-proto` + `HOST_HEADER=x-forwarded-host`.
+> - **Direct, no proxy, plain HTTP:** set `ORIGIN` to the exact URL you browse
+>   to, e.g. `ORIGIN=http://localhost:3000 node build/index.js`. (Passwords
+>   travel unencrypted — fine on a trusted LAN, not on the open internet.)
 
 ### nginx + systemd
 
