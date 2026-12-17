@@ -52,6 +52,13 @@ no test suite.
 - `frame.css` and `frame-dark.css` clash if both load — exactly one is
   dynamically imported in `onMount` based on `prefers-color-scheme`. Don't
   statically import either in `app.css`.
+- **Svelte 5 `onDestroy` runs on the server** (it registers into the SSR renderer's
+  teardown), so `window`/`document` access inside it crashes every SSR page render
+  with "window is not defined". Client-only teardown belongs in the function
+  returned from `onMount` — that is the only client-guaranteed hook.
+- SSR of a note page must produce markup containing `editor-area`; if a smoke test
+  returns 500 or empty markup there, an editor/teardown bug like the above is the
+  first suspect. curl-only testing misses hydration bugs — always check that SSR HTML.
 
 ## Data & runtime
 

@@ -2,7 +2,7 @@
 	import { Crepe } from '@milkdown/crepe';
 	import '@milkdown/crepe/theme/common/style.css';
 	import { beforeNavigate } from '$app/navigation';
-	import { onDestroy, onMount } from 'svelte';
+	import { onMount } from 'svelte';
 
 	let { name, initial }: { name: string; initial: string } = $props();
 
@@ -109,7 +109,17 @@
 		void flush(true);
 	}
 
-	onMount(() => void mountEditor());
+	onMount(() => {
+		void mountEditor();
+		// Client-only teardown. Do NOT use `onDestroy` for `window`/`document`
+		// cleanup: in Svelte 5 its callback also runs on the server when Kit
+		// tears down the SSR tree, which crashes with "window is not defined".
+		return () => {
+			if (debounceTimer) clearTimeout(debounceTimer);
+			window.removeEventListener('pagehide', handlePageHide);
+			void crepe?.destroy();
+		};
+	});
 
 	async function mountEditor() {
 		if (!rootEl) return;
@@ -135,12 +145,6 @@
 		await crepe.create();
 		window.addEventListener('pagehide', handlePageHide);
 	}
-
-	onDestroy(() => {
-		if (debounceTimer) clearTimeout(debounceTimer);
-		window.removeEventListener('pagehide', handlePageHide);
-		void crepe?.destroy();
-	});
 
 	// Kit's beforeNavigate cannot await; flush() still finishes before unload
 	// because pagehide fires after navigation starts and sends a keepalive request.
